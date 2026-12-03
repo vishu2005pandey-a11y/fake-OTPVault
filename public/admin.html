@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#ffffff" />
   <title>OTPValt Admin — Payment QR, UPI &amp; Approvals</title>
-  <link rel="stylesheet" href="/styles.css?v=3" />
+  <link rel="stylesheet" href="/styles.css?v=4" />
 </head>
 <body>
   <header class="topbar">
@@ -125,7 +125,7 @@
                 <input class="input mono" id="setBep20Address" type="text" placeholder="0x..." />
               </div>
 
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div style="display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);gap:10px;">
                 <div class="form-group">
                   <label class="label" for="setMinCryptoUsd">Minimum Crypto ($ USD)</label>
                   <input class="input mono" id="setMinCryptoUsd" type="number" min="10" step="1" value="10" required />
@@ -262,6 +262,6 @@
   <div class="toast-stack" id="toastStack"></div>
 
   <script src="/qr.js"></script>
-  <script src="/admin.js"></script>
+  <script src="/admin.js?v=2"></script>
 </body>
 </html>

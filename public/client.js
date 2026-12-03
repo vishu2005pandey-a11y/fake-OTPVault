@@ -721,6 +721,11 @@
       if ($('dashMinCryptoHint')) {
         $('dashMinCryptoHint').textContent = `$${minCrypto} USDT`;
       }
+      if (state.activeTab === 'topup') {
+        updateTopupAmountHint();
+        renderAmountChips();
+        renderPaymentBox();
+      }
       syncHeaderUi();
       renderCountryList('landingCountryList', state.landingFilter, 'landing');
       if (state.user) renderCountryList('dashCountryList', state.dashFilter, 'dash');
@@ -970,8 +975,8 @@
     try {
       const cData = await api('/api/countries');
       state.countries = cData.countries || [];
-      $('heroCountryCount').textContent = `${state.countries.length}+`;
-    } catch {
+    } catch (err) {
+      console.error('Failed to load countries:', err);
       state.countries = [];
     }
 
