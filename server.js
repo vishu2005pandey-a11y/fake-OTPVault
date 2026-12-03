@@ -191,35 +191,40 @@ function getPublicSettings(db) {
   };
 }
 
-function serveStaticFile(req, res, pathname) {
-  let filePath = pathname === '/' ? '/index.html' : pathname === '/admin' ? '/admin.html' : pathname;
+async function serveStaticFile(req, res, pathname) {
+  const filePath = pathname === '/' ? '/index.html' : pathname === '/admin' ? '/admin.html' : pathname;
   const safePath = path.normalize(filePath).replace(/^(\.\.[/\\])+/, '');
   const fullPath = path.join(PUBLIC_DIR, safePath);
 
   if (!fullPath.startsWith(PUBLIC_DIR)) {
-    res.writeHead(403);
+    res.statusCode = 403;
     res.end('Forbidden');
     return;
   }
 
-  fs.stat(fullPath, (err, stats) => {
-    if (err || !stats.isFile()) {
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+  try {
+    const stats = await fs.promises.stat(fullPath);
+    if (!stats.isFile()) {
+      res.statusCode = 404;
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
       res.end('Not found');
       return;
     }
+    const data = await fs.promises.readFile(fullPath);
     const ext = path.extname(fullPath).toLowerCase();
     const isAdminPage = pathname === '/admin' || pathname === '/admin.html';
-    const headers = {
-      'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-      'Cache-Control': ext === '.html' || isAdminPage ? 'no-store' : 'public, max-age=300'
-    };
+    res.statusCode = 200;
+    res.setHeader('Content-Type', MIME_TYPES[ext] || 'application/octet-stream');
+    res.setHeader('Cache-Control', ext === '.html' || isAdminPage ? 'no-store' : 'public, max-age=300');
     if (isAdminPage) {
-      headers['X-Robots-Tag'] = 'noindex, nofollow';
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     }
-    res.writeHead(200, headers);
-    fs.createReadStream(fullPath).pipe(res);
-  });
+    res.end(data);
+  } catch {
+    res.statusCode = 404;
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.end('Not found');
+  }
 }
 
 async function handleApi(req, res, urlObj) {
@@ -760,7 +765,7 @@ async function handleRequest(req, res) {
       await handleApi(req, res, urlObj);
       return;
     }
-    serveStaticFile(req, res, urlObj.pathname);
+    await serveStaticFile(req, res, urlObj.pathname);
   } catch (err) {
     console.error('Server error:', err);
     if (!res.headersSent) {
@@ -787,4 +792,8 @@ if (require.main === module) {
   });
 }
 
-module.exports = { handleRequest, handleApiOnly, handleApi };
+handleRequest.handleRequest = handleRequest;
+handleRequest.handleApiOnly = handleApiOnly;
+handleRequest.handleApi = handleApi;
+
+module.exports = handleRequest;
