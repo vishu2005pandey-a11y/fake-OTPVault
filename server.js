@@ -5,8 +5,10 @@ const crypto = require('crypto');
 const os = require('os');
 
 const {
+  initStore,
   loadDb,
   saveDb,
+  flushDb,
   hashPassword,
   verifyPassword,
   createSession,
@@ -50,6 +52,24 @@ function sendJson(res, status, data, extraHeaders = {}) {
 }
 
 function readJsonBody(req, maxBytes = 4 * 1024 * 1024) {
+  if (req.body !== undefined) {
+    if (Buffer.isBuffer(req.body)) {
+      try {
+        return Promise.resolve(JSON.parse(req.body.toString('utf8') || '{}'));
+      } catch {
+        return Promise.reject(new Error('INVALID_JSON'));
+      }
+    }
+    if (typeof req.body === 'string') {
+      try {
+        return Promise.resolve(JSON.parse(req.body || '{}'));
+      } catch {
+        return Promise.reject(new Error('INVALID_JSON'));
+      }
+    }
+    return Promise.resolve(req.body && typeof req.body === 'object' ? req.body : {});
+  }
+
   return new Promise((resolve, reject) => {
     const chunks = [];
     let total = 0;
@@ -195,6 +215,15 @@ function serveStaticFile(req, res, pathname) {
 }
 
 async function handleApi(req, res, urlObj) {
+  await initStore();
+  try {
+    return await handleApiRoutes(req, res, urlObj);
+  } finally {
+    await flushDb();
+  }
+}
+
+async function handleApiRoutes(req, res, urlObj) {
   const pathname = urlObj.pathname;
   const method = req.method;
   const db = loadDb();
@@ -693,7 +722,7 @@ async function handleApi(req, res, urlObj) {
   return sendJson(res, 404, { error: 'API route not found' });
 }
 
-const server = http.createServer(async (req, res) => {
+async function handleRequest(req, res) {
   try {
     const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     if (urlObj.pathname.startsWith('/api/')) {
@@ -707,19 +736,24 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 500, { error: 'Internal server error' });
     }
   }
-});
+}
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`\n  OTPValt server running at:`);
-  console.log(`  - Local:   http://localhost:${PORT}`);
-  console.log(`  - Admin:   http://localhost:${PORT}/admin`);
-  const nets = os.networkInterfaces();
-  for (const name of Object.keys(nets)) {
-    for (const net of nets[name] || []) {
-      if (net.family === 'IPv4' && !net.internal) {
-        console.log(`  - Network: http://${net.address}:${PORT}`);
+if (require.main === module) {
+  const server = http.createServer(handleRequest);
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`\n  OTPValt server running at:`);
+    console.log(`  - Local:   http://localhost:${PORT}`);
+    console.log(`  - Admin:   http://localhost:${PORT}/admin`);
+    const nets = os.networkInterfaces();
+    for (const name of Object.keys(nets)) {
+      for (const net of nets[name] || []) {
+        if (net.family === 'IPv4' && !net.internal) {
+          console.log(`  - Network: http://${net.address}:${PORT}`);
+        }
       }
     }
-  }
-  console.log('');
-});
+    console.log('');
+  });
+}
+
+module.exports = { handleRequest, handleApi };
