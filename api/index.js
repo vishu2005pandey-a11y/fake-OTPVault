@@ -1,5 +1,5 @@
-const { handleRequest } = require('../server');
+const { handleApiOnly } = require('../server');
 
 module.exports = async (req, res) => {
-  return handleRequest(req, res);
+  return handleApiOnly(req, res);
 };

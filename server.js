@@ -43,11 +43,19 @@ const MIME_TYPES = {
 
 function sendJson(res, status, data, extraHeaders = {}) {
   const payload = JSON.stringify(data);
-  res.writeHead(status, {
+  const headers = {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
     ...extraHeaders
-  });
+  };
+  if (typeof res.setHeader === 'function') {
+    res.statusCode = status;
+    for (const [k, v] of Object.entries(headers)) {
+      res.setHeader(k, v);
+    }
+  } else if (typeof res.writeHead === 'function') {
+    res.writeHead(status, headers);
+  }
   res.end(payload);
 }
 
@@ -722,9 +730,32 @@ async function handleApiRoutes(req, res, urlObj) {
   return sendJson(res, 404, { error: 'API route not found' });
 }
 
+async function handleApiOnly(req, res) {
+  try {
+    const rawHost = (req.headers && (req.headers['x-forwarded-host'] || req.headers.host)) || 'localhost';
+    const host = Array.isArray(rawHost) ? rawHost[0] : String(rawHost).split(',')[0].trim();
+    let rawUrl = req.url || '/api/health';
+    if (!rawUrl.startsWith('/')) rawUrl = '/' + rawUrl;
+    const urlObj = new URL(rawUrl, `http://${host}`);
+
+    if (!urlObj.pathname.startsWith('/api/') && req.query && req.query.slug) {
+      const slug = Array.isArray(req.query.slug) ? req.query.slug.join('/') : String(req.query.slug);
+      urlObj.pathname = `/api/${slug.replace(/^\/+/, '')}`;
+    }
+
+    await handleApi(req, res, urlObj);
+  } catch (err) {
+    console.error('API error:', err);
+    if (!res.headersSent) {
+      sendJson(res, 500, { error: 'Internal server error', detail: err && err.message ? err.message : 'Unknown error' });
+    }
+  }
+}
+
 async function handleRequest(req, res) {
   try {
-    const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    const rawHost = (req.headers && req.headers.host) || 'localhost';
+    const urlObj = new URL(req.url || '/', `http://${rawHost}`);
     if (urlObj.pathname.startsWith('/api/')) {
       await handleApi(req, res, urlObj);
       return;
@@ -733,7 +764,7 @@ async function handleRequest(req, res) {
   } catch (err) {
     console.error('Server error:', err);
     if (!res.headersSent) {
-      sendJson(res, 500, { error: 'Internal server error' });
+      sendJson(res, 500, { error: 'Internal server error', detail: err && err.message ? err.message : 'Unknown error' });
     }
   }
 }
@@ -756,4 +787,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { handleRequest, handleApi };
+module.exports = { handleRequest, handleApiOnly, handleApi };
