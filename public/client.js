@@ -12,6 +12,7 @@
     topups: [],
     activeView: 'landing', // 'landing' | 'dashboard'
     activeTab: 'numbers',  // 'numbers' | 'topup' | 'history'
+    topupMethod: 'upi',    // 'upi' | 'crypto'
     authMode: 'login',     // 'login' | 'register'
     landingFilter: { q: '', region: 'All', service: 'WhatsApp' },
     dashFilter: { q: '', region: 'All', service: 'WhatsApp' },
@@ -36,6 +37,14 @@
   function formatINR(val) {
     const n = Number(val || 0);
     return '₹' + n.toLocaleString('en-IN');
+  }
+
+  function getUsdtRate() {
+    return Math.max(50, Number(state.settings?.usdtInrRate || 85));
+  }
+
+  function inrToUsdt(inrVal) {
+    return (Number(inrVal || 0) / getUsdtRate()).toFixed(2);
   }
 
   function formatTime(ts) {
@@ -226,6 +235,7 @@
     el.innerHTML = list
       .map((c) => {
         const price = getPriceForService(c, svc);
+        const usdt = inrToUsdt(price);
         return `
       <div class="country-row">
         <div class="country-main">
@@ -241,7 +251,10 @@
             </div>
           </div>
         </div>
-        <div class="country-price">${formatINR(price)}</div>
+        <div class="country-price">
+          <div>${formatINR(price)}</div>
+          <div class="usdt-sub">${usdt} USDT</div>
+        </div>
         <div>
           <button class="btn ${mode === 'dash' ? dashBtnClass : 'btn-outline'} btn-sm buy-country-btn" data-iso="${c.iso}" data-service="${svc}" ${state.buyingIso === c.iso ? 'disabled' : ''}>
             ${state.buyingIso === c.iso ? 'Allocating...' : mode === 'dash' ? 'Buy Number' : 'Get Number'}
@@ -338,6 +351,9 @@
     if (loggedIn) {
       $('navBalanceVal').textContent = formatINR(state.user.balance);
       $('dashWalletBalance').textContent = formatINR(state.user.balance);
+      if ($('dashWalletUsdt')) {
+        $('dashWalletUsdt').textContent = `≈ ${inrToUsdt(state.user.balance)} USDT`;
+      }
       $('navUserName').textContent = state.user.name.split(' ')[0];
       $('dashUserEmail').textContent = state.user.email;
     }
@@ -683,7 +699,10 @@
         <td class="mono" style="font-weight:600;">${escapeHtml(o.formattedNumber)}</td>
         <td class="mono" style="font-weight:700;color:var(--ink);">${o.otpCode ? escapeHtml(o.otpCode) : '—'}</td>
         <td class="mono">${o.latencySec ? `${o.latencySec}s` : '—'}</td>
-        <td class="mono">${formatINR(o.price)}</td>
+        <td class="mono">
+          <div>${formatINR(o.price)}</div>
+          <div class="usdt-sub">${inrToUsdt(o.price)} USDT</div>
+        </td>
         <td><span class="status-badge status-${escapeHtml(o.status)}">${escapeHtml(o.status)}</span></td>
         <td style="color:var(--ink-muted);">${formatTime(o.createdAt)}</td>
       </tr>`;
@@ -691,33 +710,145 @@
       .join('');
   }
 
-  // ---------- Payment Config & Top-Ups ----------
+  // ---------- Payment Config & Top-Ups (UPI + Crypto USDT BEP20) ----------
   async function loadPaymentConfig() {
     try {
       const data = await api('/api/payment-config');
       state.settings = data.settings;
-      const min = Math.max(500, Number(state.settings.minTopup || 500));
-      $('dashMinTopupHint').textContent = formatINR(min);
-      $('topupMinLabel').textContent = `Min ${formatINR(min)}`;
-      $('topupMinHint').textContent = `Minimum deposit amount is ${formatINR(min)}.`;
-      $('topupAmountInput').min = String(min);
-      if (Number($('topupAmountInput').value) < min) {
-        $('topupAmountInput').value = String(min);
+      const minUpi = Math.max(500, Number(state.settings.minTopup || 500));
+      const minCrypto = Math.max(10, Number(state.settings.minCryptoUsd || 10));
+      $('dashMinTopupHint').textContent = formatINR(minUpi);
+      if ($('dashMinCryptoHint')) {
+        $('dashMinCryptoHint').textContent = `$${minCrypto} USDT`;
       }
+      syncHeaderUi();
+      renderCountryList('landingCountryList', state.landingFilter, 'landing');
+      if (state.user) renderCountryList('dashCountryList', state.dashFilter, 'dash');
     } catch {
       // ignore
     }
   }
 
+  function renderAmountChips() {
+    const wrap = $('amountChips');
+    const isCrypto = state.topupMethod === 'crypto';
+    const minVal = isCrypto
+      ? Math.max(10, Number(state.settings?.minCryptoUsd || 10))
+      : Math.max(500, Number(state.settings?.minTopup || 500));
+    const chips = isCrypto ? [minVal, 25, 50, 100] : [minVal, 1000, 2500, 5000];
+    const current = $('topupAmountInput').value;
+
+    wrap.innerHTML = chips
+      .map(
+        (v) =>
+          `<button type="button" class="chip-btn ${String(v) === String(current) ? 'active' : ''}" data-amt="${v}">${
+            isCrypto ? `$${v}` : formatINR(v)
+          }</button>`
+      )
+      .join('');
+
+    wrap.querySelectorAll('.chip-btn').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        wrap.querySelectorAll('.chip-btn').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        $('topupAmountInput').value = chip.dataset.amt;
+        updateTopupAmountHint();
+        renderPaymentBox();
+      });
+    });
+  }
+
+  function updateTopupAmountHint() {
+    const isCrypto = state.topupMethod === 'crypto';
+    if (isCrypto) {
+      const minUsd = Math.max(10, Number(state.settings?.minCryptoUsd || 10));
+      const usd = Number($('topupAmountInput').value || 0);
+      const inrEq = Math.round(Math.max(0, usd) * getUsdtRate());
+      $('topupMinHint').textContent = `Minimum $${minUsd} USDT. Wallet credit: ${formatINR(inrEq)} (1 USDT = ₹${getUsdtRate()}).`;
+    } else {
+      const minUpi = Math.max(500, Number(state.settings?.minTopup || 500));
+      const inr = Number($('topupAmountInput').value || 0);
+      $('topupMinHint').textContent = `Minimum deposit is ${formatINR(minUpi)} (≈ ${inrToUsdt(inr)} USDT).`;
+    }
+  }
+
+  function switchTopupMethod(method) {
+    state.topupMethod = method === 'crypto' ? 'crypto' : 'upi';
+    const isCrypto = state.topupMethod === 'crypto';
+
+    if ($('topupMethodSwitch')) {
+      $('topupMethodSwitch').querySelectorAll('.service-btn').forEach((btn) => {
+        btn.classList.remove('active-whatsapp', 'active-telegram');
+        if (btn.dataset.method === state.topupMethod) {
+          btn.classList.add(isCrypto ? 'active-telegram' : 'active-whatsapp');
+        }
+      });
+    }
+
+    $('topupAlert').classList.add('hidden');
+    if (isCrypto) {
+      const minUsd = Math.max(10, Number(state.settings?.minCryptoUsd || 10));
+      $('payBoxTitle').textContent = 'Pay via USDT (BEP20)';
+      $('payBoxBadge').textContent = 'BNB Smart Chain • BEP20';
+      $('payBoxBadge').className = 'svc-badge svc-badge-telegram';
+      $('topupFormTitle').textContent = 'Submit Crypto Top-Up';
+      $('topupMinLabel').textContent = `Min $${minUsd} USDT`;
+      $('topupAmountLabel').textContent = 'Select or Enter Amount (USDT)';
+      $('topupAmountInput').min = String(minUsd);
+      $('topupAmountInput').step = '1';
+      $('topupAmountInput').value = String(minUsd);
+      $('topupRefLabel').textContent = 'BEP20 Transaction Hash (TxID / TxHash)';
+      $('topupUtrInput').placeholder = 'e.g. 0x9f2a8c4e...';
+      $('topupUtrInput').minLength = 10;
+      $('topupRefHint').textContent = 'Paste the BSC / BEP20 TxHash after sending USDT to the address.';
+      $('copyUpiBtn').textContent = 'Copy Address';
+    } else {
+      const minUpi = Math.max(500, Number(state.settings?.minTopup || 500));
+      $('payBoxTitle').textContent = 'Pay via UPI QR Code';
+      $('payBoxBadge').textContent = 'Verified Merchant';
+      $('payBoxBadge').className = 'status-badge status-received';
+      $('topupFormTitle').textContent = 'Submit UPI Top-Up';
+      $('topupMinLabel').textContent = `Min ${formatINR(minUpi)}`;
+      $('topupAmountLabel').textContent = 'Select or Enter Amount (INR)';
+      $('topupAmountInput').min = String(minUpi);
+      $('topupAmountInput').step = '1';
+      $('topupAmountInput').value = String(minUpi);
+      $('topupRefLabel').textContent = 'UPI UTR / Transaction Reference ID';
+      $('topupUtrInput').placeholder = 'e.g. 432918472615';
+      $('topupUtrInput').minLength = 6;
+      $('topupRefHint').textContent = 'Enter the 12-digit UTR number from your GPay, PhonePe, Paytm or UPI app.';
+      $('copyUpiBtn').textContent = 'Copy UPI';
+    }
+
+    renderAmountChips();
+    updateTopupAmountHint();
+    renderPaymentBox();
+  }
+
   function renderPaymentBox() {
     const s = state.settings;
     if (!s) return;
+    const isCrypto = state.topupMethod === 'crypto';
+    const qrFrame = $('userQrFrame');
+
+    if (isCrypto) {
+      $('userPayeeName').textContent = 'Network: BNB Smart Chain (BEP20)';
+      $('userUpiIdText').textContent = s.usdtBep20Address || 'Not configured yet';
+      $('userPaymentNote').textContent = s.cryptoNote || '';
+      if (s.usdtQrImageData) {
+        qrFrame.innerHTML = `<img src="${s.usdtQrImageData}" alt="USDT BEP20 QR Code" />`;
+      } else if (s.usdtBep20Address && window.OTPValtQR) {
+        qrFrame.innerHTML = window.OTPValtQR.renderQrSvg(s.usdtBep20Address, 200);
+      } else {
+        qrFrame.innerHTML = `<span style="color:var(--ink-muted);font-size:12px;">BEP20 address not configured</span>`;
+      }
+      return;
+    }
 
     $('userPayeeName').textContent = s.payeeName || 'OTPValt Services';
     $('userUpiIdText').textContent = s.upiId || 'Not configured yet';
     $('userPaymentNote').textContent = s.paymentNote || '';
 
-    const qrFrame = $('userQrFrame');
     if (s.qrImageData) {
       qrFrame.innerHTML = `<img src="${s.qrImageData}" alt="Admin UPI QR Code" />`;
     } else if (s.upiId && window.OTPValtQR) {
@@ -743,20 +874,27 @@
   function renderTopups() {
     const tbody = $('topupHistoryBody');
     if (!state.topups.length) {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--ink-muted);">No top-up transactions yet.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--ink-muted);">No top-up transactions yet.</td></tr>`;
       return;
     }
     tbody.innerHTML = state.topups
-      .map(
-        (t) => `
+      .map((t) => {
+        const isCrypto = t.method === 'crypto';
+        const amtDisplay = isCrypto
+          ? `$${t.amountUsd} USDT (${formatINR(t.amount)})`
+          : `${formatINR(t.amount)}${t.amountUsd ? ` (${t.amountUsd} USDT)` : ''}`;
+        const dest = String(t.upiIdUsed || '—');
+        const shortDest = dest.length > 22 ? `${dest.slice(0, 10)}...${dest.slice(-6)}` : dest;
+        return `
       <tr>
         <td style="color:var(--ink-muted);">${formatTime(t.createdAt)}</td>
-        <td class="mono" style="font-weight:600;">${formatINR(t.amount)}</td>
+        <td><span class="svc-badge ${isCrypto ? 'svc-badge-telegram' : 'svc-badge-whatsapp'}">${isCrypto ? 'USDT BEP20' : 'UPI'}</span></td>
+        <td class="mono" style="font-weight:600;">${escapeHtml(amtDisplay)}</td>
         <td class="mono">${escapeHtml(t.utr)}</td>
-        <td class="mono" style="color:var(--ink-secondary);">${escapeHtml(t.upiIdUsed || '—')}</td>
+        <td class="mono" style="color:var(--ink-secondary);" title="${escapeHtml(dest)}">${escapeHtml(shortDest)}</td>
         <td><span class="status-badge status-${escapeHtml(t.status)}">${escapeHtml(t.status)}</span></td>
-      </tr>`
-      )
+      </tr>`;
+      })
       .join('');
   }
 
@@ -765,24 +903,39 @@
     const alertBox = $('topupAlert');
     alertBox.classList.add('hidden');
 
-    const amount = Number($('topupAmountInput').value);
-    const utr = $('topupUtrInput').value.trim();
-    const min = Math.max(500, Number(state.settings?.minTopup || 500));
+    const isCrypto = state.topupMethod === 'crypto';
+    const val = Number($('topupAmountInput').value);
+    const ref = $('topupUtrInput').value.trim();
 
-    if (!Number.isFinite(amount) || amount < min) {
-      alertBox.className = 'alert alert-error';
-      alertBox.textContent = `Minimum top-up amount is ${formatINR(min)}.`;
-      alertBox.classList.remove('hidden');
-      return;
+    if (isCrypto) {
+      const minUsd = Math.max(10, Number(state.settings?.minCryptoUsd || 10));
+      if (!Number.isFinite(val) || val < minUsd) {
+        alertBox.className = 'alert alert-error';
+        alertBox.textContent = `Minimum crypto top-up is $${minUsd} USDT.`;
+        alertBox.classList.remove('hidden');
+        return;
+      }
+    } else {
+      const minUpi = Math.max(500, Number(state.settings?.minTopup || 500));
+      if (!Number.isFinite(val) || val < minUpi) {
+        alertBox.className = 'alert alert-error';
+        alertBox.textContent = `Minimum UPI top-up amount is ${formatINR(minUpi)}.`;
+        alertBox.classList.remove('hidden');
+        return;
+      }
     }
 
     const btn = $('submitTopupBtn');
     btn.disabled = true;
 
     try {
+      const payload = isCrypto
+        ? { method: 'crypto', amountUsd: val, txHash: ref }
+        : { method: 'upi', amount: val, utr: ref };
+
       const data = await api('/api/topups', {
         method: 'POST',
-        body: JSON.stringify({ amount, utr })
+        body: JSON.stringify(payload)
       });
       state.user = data.user;
       syncHeaderUi();
@@ -793,7 +946,7 @@
       alertBox.textContent =
         data.topup.status === 'approved'
           ? `Top-up of ${formatINR(data.topup.amount)} approved and credited to your wallet!`
-          : `Top-up of ${formatINR(data.topup.amount)} submitted (UTR: ${data.topup.utr}). Pending Admin verification.`;
+          : `Top-up of ${isCrypto ? `$${data.topup.amountUsd} USDT (${formatINR(data.topup.amount)})` : formatINR(data.topup.amount)} submitted. Pending Admin verification.`;
       alertBox.classList.remove('hidden');
       showToast(data.topup.status === 'approved' ? 'Wallet credited!' : 'Top-up submitted for verification');
     } catch (err) {
@@ -926,25 +1079,29 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    $('amountChips').querySelectorAll('.chip-btn').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        $('amountChips').querySelectorAll('.chip-btn').forEach((c) => c.classList.remove('active'));
-        chip.classList.add('active');
-        $('topupAmountInput').value = chip.dataset.amt;
-        renderPaymentBox();
+    if ($('topupMethodSwitch')) {
+      $('topupMethodSwitch').querySelectorAll('.service-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTopupMethod(btn.dataset.method));
       });
-    });
+    }
 
     $('topupAmountInput').addEventListener('input', () => {
       $('amountChips').querySelectorAll('.chip-btn').forEach((c) => {
         c.classList.toggle('active', c.dataset.amt === $('topupAmountInput').value);
       });
+      updateTopupAmountHint();
       renderPaymentBox();
     });
 
     $('copyUpiBtn').addEventListener('click', () => {
-      if (state.settings?.upiId) copyText(state.settings.upiId, 'UPI ID copied');
+      if (state.topupMethod === 'crypto') {
+        if (state.settings?.usdtBep20Address) copyText(state.settings.usdtBep20Address, 'BEP20 Address copied');
+      } else {
+        if (state.settings?.upiId) copyText(state.settings.upiId, 'UPI ID copied');
+      }
     });
+
+    switchTopupMethod('upi');
 
     $('topupForm').addEventListener('submit', handleTopupSubmit);
     $('refreshTopupsBtn').addEventListener('click', loadTopups);

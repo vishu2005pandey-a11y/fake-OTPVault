@@ -59,7 +59,7 @@
           </div>
           <h1>Dedicated WhatsApp &amp; Telegram numbers, verified in seconds.</h1>
           <p class="hero-sub">
-            Search any country, provision a clean mobile line for WhatsApp or Telegram in one click, and receive your verification code in 2–5 seconds. Top up via UPI starting at ₹500 and access your inbox from any device.
+            Search any country, provision a clean mobile line for WhatsApp or Telegram starting at ₹10 ($0.12 USDT), and receive your OTP in 3–5 seconds. Top up via UPI (min ₹500) or Crypto USDT BEP20 (min $10).
           </p>
           <div class="hero-cta-row">
             <button class="btn btn-primary btn-lg" id="heroStartBtn">Get a Number</button>
@@ -67,16 +67,16 @@
           </div>
           <div class="hero-metrics">
             <div>
-              <div class="metric-val" id="heroCountryCount">190+</div>
-              <div class="metric-label">Countries supported</div>
+              <div class="metric-val">₹10 – ₹60</div>
+              <div class="metric-label">Number rates ($0.12–$0.71)</div>
             </div>
             <div>
               <div class="metric-val">3s – 5s</div>
               <div class="metric-label">OTP check arrival</div>
             </div>
             <div>
-              <div class="metric-val">₹500</div>
-              <div class="metric-label">Minimum UPI top-up</div>
+              <div class="metric-val">₹500 / $10</div>
+              <div class="metric-label">Min UPI / USDT BEP20</div>
             </div>
           </div>
         </div>
@@ -134,8 +134,8 @@
           </div>
           <div class="step-card">
             <div class="step-num">02</div>
-            <h3>Fund wallet via UPI (Min ₹500)</h3>
-            <p>Scan the verified UPI QR code or copy the UPI ID inside your dashboard. Submit your UTR reference to credit your wallet balance.</p>
+            <h3>Fund via UPI (₹500) or USDT ($10)</h3>
+            <p>Scan the UPI QR code (min ₹500) or send USDT on BNB Smart Chain BEP20 (min $10). Submit your UTR or TxHash to credit your wallet.</p>
           </div>
           <div class="step-card">
             <div class="step-num">03</div>
@@ -189,7 +189,7 @@
           <div>
             <h3 style="margin:0 0 6px;font-size:17px;">Pay-per-number pricing with zero monthly lock-in</h3>
             <p style="margin:0;color:var(--ink-secondary);max-width:640px;">
-              Numbers start at ₹49 depending on country tier. Top up your wallet anytime with a minimum deposit of ₹500 via UPI QR. Unused waiting lines can be cancelled before OTP arrival for an instant wallet refund.
+              Numbers across 199 countries range from ₹10 to ₹60 ($0.12 – $0.71 USDT). Top up via UPI (min ₹500) or Crypto USDT BEP20 (min $10). Unused lines can be cancelled before OTP arrival for an instant refund.
             </p>
           </div>
           <button class="btn btn-emerald btn-lg" id="bottomCtaBtn">Open Dashboard</button>
@@ -271,10 +271,11 @@
                 <div>
                   <div style="font-size:12px;color:var(--ink-muted);">Available Balance</div>
                   <div class="mono" style="font-size:24px;font-weight:700;margin-top:2px;" id="dashWalletBalance">₹0</div>
+                  <div class="mono" style="font-size:12px;color:var(--ink-muted);" id="dashWalletUsdt">≈ 0.00 USDT</div>
                 </div>
                 <div style="text-align:right;font-size:12.5px;color:var(--ink-secondary);">
-                  <div>Minimum Top-Up: <strong class="mono" id="dashMinTopupHint">₹500</strong></div>
-                  <div style="color:var(--ink-muted);margin-top:2px;">Cross-device synced</div>
+                  <div>Min UPI: <strong class="mono" id="dashMinTopupHint">₹500</strong></div>
+                  <div>Min Crypto: <strong class="mono" id="dashMinCryptoHint">$10 USDT</strong></div>
                 </div>
               </div>
             </div>
@@ -282,13 +283,23 @@
         </div>
       </section>
 
-      <!-- TAB 2: TOP-UP (UPI QR & UTR) -->
+      <!-- TAB 2: TOP-UP (UPI min ₹500 OR CRYPTO USDT BEP20 min $10) -->
       <section id="tabTopup" class="hidden">
+        <div class="service-switch" id="topupMethodSwitch" style="max-width:460px;margin-bottom:16px;">
+          <button type="button" class="service-btn active-whatsapp" data-method="upi">
+            <span>UPI (Min ₹500)</span>
+          </button>
+          <button type="button" class="service-btn" data-method="crypto">
+            <span>Crypto • USDT BEP20 (Min $10)</span>
+          </button>
+        </div>
+
         <div class="topup-grid">
+          <!-- QR & Destination Card -->
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title">Pay via UPI QR Code</h2>
-              <span class="status-badge status-received">Verified Merchant</span>
+              <h2 class="card-title" id="payBoxTitle">Pay via UPI QR Code</h2>
+              <span class="status-badge status-received" id="payBoxBadge">Verified Merchant</span>
             </div>
             <div class="card-body">
               <div class="qr-box">
@@ -297,24 +308,25 @@
                 </div>
                 <div style="margin-top:12px;font-weight:600;font-size:14px;" id="userPayeeName">OTPValt Telecom Services</div>
                 <div class="upi-copy-bar">
-                  <span class="mono" style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;" id="userUpiIdText">loading...</span>
-                  <button class="btn btn-outline btn-sm" id="copyUpiBtn">Copy UPI</button>
+                  <span class="mono" style="font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;" id="userUpiIdText">loading...</span>
+                  <button class="btn btn-outline btn-sm" id="copyUpiBtn">Copy</button>
                 </div>
                 <p style="font-size:12.5px;color:var(--ink-secondary);margin:12px 0 0;" id="userPaymentNote"></p>
               </div>
             </div>
           </div>
 
+          <!-- Top-Up Submission Card -->
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title">Submit Top-Up Request</h2>
+              <h2 class="card-title" id="topupFormTitle">Submit UPI Top-Up</h2>
               <span class="mono" style="font-size:12px;color:var(--ink-muted);" id="topupMinLabel">Min ₹500</span>
             </div>
             <div class="card-body">
               <div id="topupAlert" class="alert hidden"></div>
               <form id="topupForm">
                 <div class="form-group">
-                  <label class="label">Select or Enter Amount (INR)</label>
+                  <label class="label" id="topupAmountLabel">Select or Enter Amount (INR)</label>
                   <div class="amount-chips" id="amountChips">
                     <button type="button" class="chip-btn active" data-amt="500">₹500</button>
                     <button type="button" class="chip-btn" data-amt="1000">₹1,000</button>
@@ -326,9 +338,9 @@
                 </div>
 
                 <div class="form-group">
-                  <label class="label" for="topupUtrInput">UPI UTR / Transaction Reference ID</label>
-                  <input class="input mono" id="topupUtrInput" type="text" placeholder="e.g. 432918472615" minlength="6" maxlength="32" required />
-                  <div class="hint">Enter the 12-digit UTR number from your GPay, PhonePe, Paytm or UPI app.</div>
+                  <label class="label" for="topupUtrInput" id="topupRefLabel">UPI UTR / Transaction Reference ID</label>
+                  <input class="input mono" id="topupUtrInput" type="text" placeholder="e.g. 432918472615" minlength="6" maxlength="120" required />
+                  <div class="hint" id="topupRefHint">Enter the 12-digit UTR number from your GPay, PhonePe, Paytm or UPI app.</div>
                 </div>
 
                 <button type="submit" class="btn btn-emerald btn-lg" style="width:100%;" id="submitTopupBtn">Submit Top-Up Request</button>
@@ -347,14 +359,15 @@
               <thead>
                 <tr>
                   <th>Date</th>
+                  <th>Method</th>
                   <th>Amount</th>
-                  <th>UTR / Ref</th>
-                  <th>UPI ID</th>
+                  <th>UTR / TxHash</th>
+                  <th>UPI / Wallet</th>
                   <th>Status</th>
                 </tr>
               </thead>
               <tbody id="topupHistoryBody">
-                <tr><td colspan="5" style="text-align:center;color:var(--ink-muted);">No top-up transactions yet.</td></tr>
+                <tr><td colspan="6" style="text-align:center;color:var(--ink-muted);">No top-up transactions yet.</td></tr>
               </tbody>
             </table>
           </div>

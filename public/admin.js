@@ -4,7 +4,9 @@
   const state = {
     token: localStorage.getItem('otpvalt_admin_token') || '',
     settings: null,
-    pendingQrImageData: ''
+    pendingQrImageData: '',
+    pendingUsdtQrImageData: '',
+    previewMode: 'upi'
   };
 
   function $(id) {
@@ -64,6 +66,28 @@
   }
 
   function renderPreview() {
+    const frame = $('adminPreviewQrFrame');
+    if (state.previewMode === 'crypto') {
+      const addr = $('setBep20Address').value.trim();
+      const minUsd = Math.max(10, Number($('setMinCryptoUsd').value || 10));
+      const note = $('setCryptoNote').value.trim();
+      const qrData = state.pendingUsdtQrImageData;
+
+      $('adminPreviewPayee').textContent = 'BNB Smart Chain (BEP20)';
+      $('adminPreviewUpi').textContent = addr || '—';
+      $('adminPreviewMin').textContent = `Min $${minUsd}`;
+      $('adminPreviewNote').textContent = note;
+
+      if (qrData) {
+        frame.innerHTML = `<img src="${qrData}" alt="BEP20 QR Preview" />`;
+      } else if (addr && window.OTPValtQR) {
+        frame.innerHTML = window.OTPValtQR.renderQrSvg(addr, 200);
+      } else {
+        frame.innerHTML = `<span style="color:var(--ink-muted);font-size:12px;">Enter BEP20 address or upload QR</span>`;
+      }
+      return;
+    }
+
     const upiId = $('setUpiId').value.trim();
     const payeeName = $('setPayeeName').value.trim() || 'OTPValt Services';
     const minTopup = Math.max(500, Number($('setMinTopup').value || 500));
@@ -75,7 +99,6 @@
     $('adminPreviewMin').textContent = `Min ${formatINR(minTopup)}`;
     $('adminPreviewNote').textContent = note;
 
-    const frame = $('adminPreviewQrFrame');
     if (qrData) {
       frame.innerHTML = `<img src="${qrData}" alt="Custom QR Preview" />`;
     } else if (upiId && window.OTPValtQR) {
@@ -90,6 +113,7 @@
     const data = await api('/api/admin/overview');
     state.settings = data.settings;
     state.pendingQrImageData = data.settings.qrImageData || '';
+    state.pendingUsdtQrImageData = data.settings.usdtQrImageData || '';
 
     // KPIs
     $('kpiUsers').textContent = String(data.stats.totalUsers);
@@ -102,24 +126,33 @@
     $('setPayeeName').value = data.settings.payeeName || '';
     $('setMinTopup').value = String(data.settings.minTopup || 500);
     $('setPaymentNote').value = data.settings.paymentNote || '';
+    $('setBep20Address').value = data.settings.usdtBep20Address || '';
+    $('setMinCryptoUsd').value = String(data.settings.minCryptoUsd || 10);
+    $('setUsdtInrRate').value = String(data.settings.usdtInrRate || 85);
+    $('setCryptoNote').value = data.settings.cryptoNote || '';
     $('setAutoApprove').checked = Boolean(data.settings.autoApproveTopup);
     renderPreview();
 
     // Topups Table
     const tBody = $('adminTopupsBody');
     if (!data.topups.length) {
-      tBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--ink-muted);">No top-up requests yet.</td></tr>`;
+      tBody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--ink-muted);">No top-up requests yet.</td></tr>`;
     } else {
       tBody.innerHTML = data.topups
-        .map(
-          (t) => `
+        .map((t) => {
+          const isCrypto = t.method === 'crypto';
+          const amtText = isCrypto
+            ? `$${t.amountUsd} USDT (${formatINR(t.amount)})`
+            : `${formatINR(t.amount)}${t.amountUsd ? ` (${t.amountUsd} USDT)` : ''}`;
+          return `
         <tr>
           <td style="color:var(--ink-muted);">${formatTime(t.createdAt)}</td>
           <td>
             <div style="font-weight:600;">${escapeHtml(t.userName)}</div>
             <div style="font-size:12px;color:var(--ink-muted);">${escapeHtml(t.userEmail)}</div>
           </td>
-          <td class="mono" style="font-weight:700;">${formatINR(t.amount)}</td>
+          <td><span class="svc-badge ${isCrypto ? 'svc-badge-telegram' : 'svc-badge-whatsapp'}">${isCrypto ? 'USDT BEP20' : 'UPI'}</span></td>
+          <td class="mono" style="font-weight:700;">${escapeHtml(amtText)}</td>
           <td class="mono">${escapeHtml(t.utr)}</td>
           <td><span class="status-badge status-${escapeHtml(t.status)}">${escapeHtml(t.status)}</span></td>
           <td>
@@ -132,8 +165,8 @@
                 : `<span style="font-size:12px;color:var(--ink-muted);">Processed</span>`
             }
           </td>
-        </tr>`
-        )
+        </tr>`;
+        })
         .join('');
 
       tBody.querySelectorAll('.topup-act-btn').forEach((btn) => {
@@ -229,15 +262,20 @@
         payeeName: $('setPayeeName').value.trim(),
         minTopup: Math.max(500, Number($('setMinTopup').value || 500)),
         paymentNote: $('setPaymentNote').value.trim(),
+        usdtBep20Address: $('setBep20Address').value.trim(),
+        minCryptoUsd: Math.max(10, Number($('setMinCryptoUsd').value || 10)),
+        usdtInrRate: Math.max(50, Number($('setUsdtInrRate').value || 85)),
+        cryptoNote: $('setCryptoNote').value.trim(),
         autoApproveTopup: $('setAutoApprove').checked,
-        qrImageData: state.pendingQrImageData
+        qrImageData: state.pendingQrImageData,
+        usdtQrImageData: state.pendingUsdtQrImageData
       };
       await api('/api/admin/settings', {
         method: 'PUT',
         body: JSON.stringify(payload)
       });
       alertBox.className = 'alert alert-success';
-      alertBox.textContent = 'Saved! New UPI ID & QR code are now live on the User Dashboard.';
+      alertBox.textContent = 'Saved! UPI & USDT BEP20 settings are now live on the User Dashboard.';
       alertBox.classList.remove('hidden');
       showToast('Payment settings published');
       await loadOverview();
@@ -301,8 +339,21 @@
     $('settingsForm').addEventListener('submit', handleSaveSettings);
     $('refreshAdminBtn').addEventListener('click', () => loadOverview().then(() => showToast('Refreshed')));
 
-    ['setUpiId', 'setPayeeName', 'setMinTopup', 'setPaymentNote'].forEach((id) => {
+    ['setUpiId', 'setPayeeName', 'setMinTopup', 'setPaymentNote', 'setBep20Address', 'setMinCryptoUsd', 'setUsdtInrRate', 'setCryptoNote'].forEach((id) => {
       $(id).addEventListener('input', renderPreview);
+    });
+
+    $('adminPreviewSwitch').querySelectorAll('.service-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.previewMode = btn.dataset.mode === 'crypto' ? 'crypto' : 'upi';
+        $('adminPreviewSwitch').querySelectorAll('.service-btn').forEach((b) => {
+          b.classList.remove('active-whatsapp', 'active-telegram');
+          if (b.dataset.mode === state.previewMode) {
+            b.classList.add(state.previewMode === 'crypto' ? 'active-telegram' : 'active-whatsapp');
+          }
+        });
+        renderPreview();
+      });
     });
 
     $('setQrFile').addEventListener('change', (e) => {
@@ -316,7 +367,7 @@
       reader.onload = () => {
         state.pendingQrImageData = String(reader.result || '');
         renderPreview();
-        showToast('QR image loaded — click Save to publish');
+        showToast('UPI QR image loaded — click Save to publish');
       };
       reader.readAsDataURL(file);
     });
@@ -326,6 +377,29 @@
       $('setQrFile').value = '';
       renderPreview();
       showToast('Switched to Auto-Generated UPI QR — click Save to publish');
+    });
+
+    $('setUsdtQrFile').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.size > 2.5 * 1024 * 1024) {
+        showToast('QR image must be under 2.5 MB', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.pendingUsdtQrImageData = String(reader.result || '');
+        renderPreview();
+        showToast('BEP20 QR image loaded — click Save to publish');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $('clearUsdtQrBtn').addEventListener('click', () => {
+      state.pendingUsdtQrImageData = '';
+      $('setUsdtQrFile').value = '';
+      renderPreview();
+      showToast('Switched to Auto-Generated BEP20 QR — click Save to publish');
     });
   }
 
