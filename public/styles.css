@@ -416,6 +416,7 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   padding: 12px 14px;
   border: 1px solid var(--border);
@@ -542,6 +543,8 @@ textarea {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-xs);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .card-header {
@@ -550,6 +553,7 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
@@ -575,7 +579,8 @@ textarea {
 .input-icon-wrap {
   position: relative;
   flex: 1;
-  min-width: 220px;
+  min-width: 0;
+  width: 100%;
 }
 
 .input-icon-wrap svg {
@@ -1331,8 +1336,34 @@ tr:last-child td {
 /* Mobile & Touch Ergonomics */
 html,
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
   -webkit-text-size-adjust: 100%;
+}
+
+.hero-grid > *,
+.dash-grid > *,
+.topup-grid > *,
+.steps-grid > *,
+.kpi-grid > * {
+  min-width: 0;
+}
+
+.sim-card,
+.qr-box,
+.upi-copy-bar,
+.table-wrap {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.cta-banner {
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
 }
 
 button,
@@ -1416,7 +1447,7 @@ textarea {
 
   .topbar-inner {
     height: auto;
-    min-height: 56px;
+    min-height: 54px;
     padding: 8px 0;
     flex-wrap: wrap;
     gap: 8px;
@@ -1434,6 +1465,27 @@ textarea {
     gap: 6px;
     flex-wrap: wrap;
     justify-content: flex-end;
+    max-width: 100%;
+  }
+
+  .card-header,
+  .card-body {
+    padding: 14px;
+  }
+
+  .cta-banner {
+    padding: 18px 16px;
+    gap: 14px;
+  }
+
+  .cta-banner .btn {
+    width: 100%;
+  }
+
+  .upi-copy-bar > span {
+    min-width: 0;
+    flex: 1;
+    text-align: left;
   }
 
   .btn,
@@ -1557,12 +1609,36 @@ textarea {
     justify-content: space-between;
   }
 
+  #navUserActions {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 4px;
+    border-top: 1px solid var(--border);
+  }
+
   .nav-actions .btn-sm,
   .wallet-pill {
     height: 34px;
     min-height: 34px;
     padding: 0 9px;
     font-size: 12px;
+  }
+
+  .hero-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .metric-val {
+    font-size: 14.5px;
+  }
+
+  .metric-label {
+    font-size: 11px;
+  }
+
+  #adminLoginView {
+    padding: 28px 14px !important;
   }
 
   .hero-cta-row {
