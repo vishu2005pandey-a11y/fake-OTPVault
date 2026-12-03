@@ -2,8 +2,9 @@
   "name": "otpvalt",
   "version": "1.0.0",
   "description": "OTPValt — Multi-country virtual WhatsApp & Telegram verification number platform",
+  "main": "server.js",
   "scripts": {
-    "start": "node bin/local-server.js"
+    "start": "node server.js"
   },
   "engines": {
     "node": ">=18.0.0"
