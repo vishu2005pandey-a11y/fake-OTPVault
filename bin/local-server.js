@@ -1,6 +1,6 @@
 const http = require('http');
 const os = require('os');
-const handleRequest = require('../lib/app');
+const handleRequest = require('../lib/router');
 
 const PORT = Number(process.env.PORT || 3000);
 const server = http.createServer(handleRequest);
