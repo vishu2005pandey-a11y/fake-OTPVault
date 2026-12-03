@@ -54,6 +54,9 @@
 
   <!-- ADMIN WORKSPACE -->
   <main id="adminWorkspace" class="container dash-wrap hidden">
+    <div id="storageModeNotice" class="alert hidden" style="background:var(--amber-soft);border-color:var(--amber-border);color:var(--amber);margin-bottom:16px;">
+      Temporary Vercel <code>/tmp</code> storage is active. Uploaded QR codes, user accounts, and balances can reset when Vercel switches containers. Connect free <strong>Upstash Redis</strong> in Vercel Storage for permanent cross-device sync.
+    </div>
     <!-- KPIs -->
     <div class="kpi-grid">
       <div class="kpi-card">
@@ -262,6 +265,6 @@
   <div class="toast-stack" id="toastStack"></div>
 
   <script src="/qr.js"></script>
-  <script src="/admin.js?v=2"></script>
+  <script src="/admin.js?v=3"></script>
 </body>
 </html>

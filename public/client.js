@@ -108,7 +108,7 @@
 
   async function api(url, options = {}) {
     const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
-    if (state.token) {
+    if (state.token && !options.skipAuth) {
       headers['Authorization'] = `Bearer ${state.token}`;
     }
     const res = await fetch(url, {
@@ -306,7 +306,7 @@
     try {
       const endpoint = state.authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
       const payload = state.authMode === 'register' ? { name, email, password } : { email, password };
-      const data = await api(endpoint, { method: 'POST', body: JSON.stringify(payload) });
+      const data = await api(endpoint, { method: 'POST', body: JSON.stringify(payload), skipAuth: true });
 
       state.token = data.token;
       localStorage.setItem('otpvalt_token', data.token);
@@ -1005,9 +1005,12 @@
         state.user = me.user;
         await loadUserWorkspace();
         switchView('dashboard');
-      } else if (me.user && me.user.role === 'admin') {
-        // Keep landing accessible even if admin cookie exists
+      } else {
         state.user = null;
+        if (state.token) {
+          state.token = '';
+          localStorage.removeItem('otpvalt_token');
+        }
       }
     } catch {
       // guest

@@ -115,6 +115,10 @@
     state.pendingQrImageData = data.settings.qrImageData || '';
     state.pendingUsdtQrImageData = data.settings.usdtQrImageData || '';
 
+    if ($('storageModeNotice')) {
+      $('storageModeNotice').classList.toggle('hidden', data.storageMode !== 'ephemeral');
+    }
+
     // KPIs
     $('kpiUsers').textContent = String(data.stats.totalUsers);
     $('kpiPending').textContent = String(data.stats.pendingTopups);
