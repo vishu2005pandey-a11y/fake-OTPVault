@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>OTPValt — Virtual WhatsApp &amp; Telegram Numbers</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand" id="brandHomeBtn" title="OTPValt Home">
+        <span class="brand-mark">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </span>
+        <span>OTPValt</span>
+        <span class="brand-tag">WA &amp; TG</span>
+      </div>
+
+      <nav class="nav-links" id="landingNavLinks">
+        <a class="nav-link" href="#coverage">Coverage</a>
+        <a class="nav-link" href="#how-it-works">How it works</a>
+        <a class="nav-link" href="#pricing-info">Top-Up &amp; Rates</a>
+      </nav>
+
+      <div class="nav-actions" id="navGuestActions">
+        <button class="btn btn-outline" id="openLoginBtn">Log in</button>
+        <button class="btn btn-primary" id="openRegisterBtn">Create account</button>
+      </div>
+
+      <div class="nav-actions hidden" id="navUserActions">
+        <button class="btn btn-ghost btn-sm" id="navOverviewBtn">Overview</button>
+        <button class="btn btn-ghost btn-sm" id="navDashboardBtn">Dashboard</button>
+        <button class="wallet-pill" id="navWalletBtn" title="Add funds to wallet">
+          <span style="color:var(--ink-muted);font-size:12px;">Balance</span>
+          <span class="bal" id="navBalanceVal">₹0</span>
+          <span class="plus">+</span>
+        </button>
+        <span id="navUserName" style="font-size:13px;font-weight:500;color:var(--ink-secondary);padding:0 4px;"></span>
+        <button class="btn btn-outline btn-sm" id="logoutBtn">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- LANDING / HOME SECTION -->
+  <main id="landingView">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="pulse-dot"></span>
+            <span>190+ Countries • WhatsApp &amp; Telegram OTPs</span>
+          </div>
+          <h1>Dedicated WhatsApp &amp; Telegram numbers, verified in seconds.</h1>
+          <p class="hero-sub">
+            Search any country, provision a clean mobile line for WhatsApp or Telegram in one click, and receive your verification code in 2–5 seconds. Top up via UPI starting at ₹500 and access your inbox from any device.
+          </p>
+          <div class="hero-cta-row">
+            <button class="btn btn-primary btn-lg" id="heroStartBtn">Get a Number</button>
+            <a class="btn btn-outline btn-lg" href="#coverage">Browse 190+ Countries</a>
+          </div>
+          <div class="hero-metrics">
+            <div>
+              <div class="metric-val" id="heroCountryCount">190+</div>
+              <div class="metric-label">Countries supported</div>
+            </div>
+            <div>
+              <div class="metric-val">3s – 5s</div>
+              <div class="metric-label">OTP check arrival</div>
+            </div>
+            <div>
+              <div class="metric-val">₹500</div>
+              <div class="metric-label">Minimum UPI top-up</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Realistic Simulation Preview -->
+        <div class="sim-card">
+          <div class="sim-header">
+            <div class="sim-header-left">
+              <span class="pulse-dot"></span>
+              <span>Live OTP Terminal Preview</span>
+            </div>
+            <span class="mono" id="simCycleLabel">Session #OV-8492</span>
+          </div>
+          <div class="sim-body">
+            <div class="sim-row">
+              <div>
+                <div style="font-size:11.5px;color:var(--ink-muted);margin-bottom:2px;">Provisioned Line (<span id="simCountryName">United Kingdom</span> • <span id="simServiceName">WhatsApp</span>)</div>
+                <div class="sim-number" id="simPhoneDisplay">+44 7712 839401</div>
+              </div>
+              <span class="status-badge status-received" id="simStatusBadge">Delivered • 3.2s</span>
+            </div>
+
+            <div class="sim-sms-box">
+              <div class="sim-sms-top">
+                <strong style="color:var(--ink);" id="simSenderLabel">SMS from WhatsApp</strong>
+                <span class="mono" style="color:var(--emerald);font-weight:600;" id="simTimerText">Just now</span>
+              </div>
+              <div class="sim-otp-big" id="simOtpDisplay">482 915</div>
+              <div class="sim-sms-text" id="simSmsBody">&lt;#&gt; Your WhatsApp code: 482-915. Don't share this code with others.</div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--ink-muted);">
+              <span>Cross-device cloud session sync</span>
+              <button class="btn btn-outline btn-sm" id="replaySimBtn">Simulate New OTP</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section" id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Built for speed and reliability</h2>
+            <p>From UPI wallet funding to receiving your WhatsApp or Telegram verification code.</p>
+          </div>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <h3>Sign in from any device</h3>
+            <p>Create your OTPValt account once. Your wallet balance, active phone numbers, and received OTPs stay synced across laptop, desktop, and mobile.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <h3>Fund wallet via UPI (Min ₹500)</h3>
+            <p>Scan the verified UPI QR code or copy the UPI ID inside your dashboard. Submit your UTR reference to credit your wallet balance.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <h3>Select country &amp; receive OTP</h3>
+            <p>Pick WhatsApp or Telegram for any country (India, USA, UK, UAE &amp; 190+ more). Receive your OTP within 2 to 5 seconds, with instant Number &amp; OTP refresh.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Country Coverage Explorer -->
+    <section class="section" id="coverage" style="padding-top:10px;">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>All-Country WhatsApp &amp; Telegram Directory</h2>
+            <p>Switch between WhatsApp and Telegram to compare live country rates and stock.</p>
+          </div>
+          <div class="mono" style="font-size:12.5px;color:var(--ink-muted);" id="landingCoverageCount">Showing 190+ countries</div>
+        </div>
+
+        <div class="card">
+          <div class="card-body" style="padding-bottom:14px;">
+            <div class="service-switch" id="landingServiceSwitch">
+              <button type="button" class="service-btn active-whatsapp" data-service="WhatsApp">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a10 10 0 0 0-8.56 15.16L2 22l4.98-1.44A10 10 0 1 0 12.04 2Zm5.84 14.12c-.25.7-1.45 1.34-2.01 1.42-.52.08-1.18.11-1.91-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5.01-4.38-5.16-4.58-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.6-.38.8-.38h.58c.19 0 .44-.07.69.53.25.61.85 2.08.93 2.23.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.8 1.32 1.72 2.14 1.18 1.05 2.17 1.38 2.48 1.53.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.68-.15.28.1 1.77.84 2.07.99.3.15.5.22.58.35.08.13.08.73-.17 1.43Z"/></svg>
+                <span>WhatsApp</span>
+              </button>
+              <button type="button" class="service-btn" data-service="Telegram">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm4.93 6.84-1.66 7.82c-.12.56-.45.7-.91.43l-2.52-1.86-1.22 1.17c-.13.13-.25.25-.51.25l.18-2.58 4.7-4.24c.2-.18-.05-.28-.31-.1l-5.8 3.65-2.5-.78c-.54-.17-.55-.54.11-.8l9.77-3.77c.45-.16.85.11.67.81Z"/></svg>
+                <span>Telegram</span>
+              </button>
+            </div>
+            <div class="search-bar-wrap">
+              <div class="input-icon-wrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input class="input input-with-icon" id="landingSearchInput" type="text" placeholder="Search country name, ISO or dial code (e.g. India, +44, UAE, USA)..." />
+              </div>
+            </div>
+            <div class="filter-pills" id="landingRegionPills"></div>
+          </div>
+          <div class="country-list" id="landingCountryList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing & UPI Note -->
+    <section class="section" id="pricing-info" style="padding-top:10px;">
+      <div class="container">
+        <div class="card" style="padding:24px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;">
+          <div>
+            <h3 style="margin:0 0 6px;font-size:17px;">Pay-per-number pricing with zero monthly lock-in</h3>
+            <p style="margin:0;color:var(--ink-secondary);max-width:640px;">
+              Numbers start at ₹49 depending on country tier. Top up your wallet anytime with a minimum deposit of ₹500 via UPI QR. Unused waiting lines can be cancelled before OTP arrival for an instant wallet refund.
+            </p>
+          </div>
+          <button class="btn btn-emerald btn-lg" id="bottomCtaBtn">Open Dashboard</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- AUTHENTICATED DASHBOARD -->
+  <main id="dashboardView" class="dash-wrap hidden">
+    <div class="container">
+      <div class="dash-tabs">
+        <div class="tab-group">
+          <button class="tab-btn active" data-tab="numbers">Numbers &amp; OTP</button>
+          <button class="tab-btn" data-tab="topup">Add Funds (UPI)</button>
+          <button class="tab-btn" data-tab="history">Order History</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;font-size:13px;color:var(--ink-muted);">
+          <span>Signed in as <strong id="dashUserEmail" style="color:var(--ink);"></strong></span>
+        </div>
+      </div>
+
+      <!-- TAB 1: NUMBERS & LIVE INBOX -->
+      <section id="tabNumbers">
+        <div class="dash-grid">
+          <!-- Country Picker -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Select Service &amp; Country</h2>
+                <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">WhatsApp &amp; Telegram • Dedicated SMS routing</div>
+              </div>
+              <span class="mono" style="font-size:12px;color:var(--ink-muted);" id="dashCountryCount">190+ countries</span>
+            </div>
+            <div class="card-body" style="padding-bottom:14px;">
+              <div class="service-switch" id="dashServiceSwitch">
+                <button type="button" class="service-btn active-whatsapp" data-service="WhatsApp">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a10 10 0 0 0-8.56 15.16L2 22l4.98-1.44A10 10 0 1 0 12.04 2Zm5.84 14.12c-.25.7-1.45 1.34-2.01 1.42-.52.08-1.18.11-1.91-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5.01-4.38-5.16-4.58-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.6-.38.8-.38h.58c.19 0 .44-.07.69.53.25.61.85 2.08.93 2.23.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.8 1.32 1.72 2.14 1.18 1.05 2.17 1.38 2.48 1.53.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.68-.15.28.1 1.77.84 2.07.99.3.15.5.22.58.35.08.13.08.73-.17 1.43Z"/></svg>
+                  <span>WhatsApp</span>
+                </button>
+                <button type="button" class="service-btn" data-service="Telegram">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm4.93 6.84-1.66 7.82c-.12.56-.45.7-.91.43l-2.52-1.86-1.22 1.17c-.13.13-.25.25-.51.25l.18-2.58 4.7-4.24c.2-.18-.05-.28-.31-.1l-5.8 3.65-2.5-.78c-.54-.17-.55-.54.11-.8l9.77-3.77c.45-.16.85.11.67.81Z"/></svg>
+                  <span>Telegram</span>
+                </button>
+              </div>
+              <div class="input-icon-wrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input class="input input-with-icon" id="dashSearchInput" type="text" placeholder="Search country (India, USA, +971, Brazil...)" />
+              </div>
+              <div class="filter-pills" id="dashRegionPills"></div>
+            </div>
+            <div class="country-list" id="dashCountryList"></div>
+          </div>
+
+          <!-- Active Numbers & Live OTP Inbox -->
+          <div>
+            <div class="card" style="margin-bottom:16px;">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Live OTP Inbox</h2>
+                  <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">Click Check OTP after entering the number — code arrives in 3–5s</div>
+                </div>
+                <span class="status-badge status-received" id="inboxActiveCount">0 active</span>
+              </div>
+              <div class="card-body" id="activeOrdersContainer">
+                <div style="text-align:center;padding:28px 12px;color:var(--ink-muted);">
+                  <div style="font-weight:600;color:var(--ink);margin-bottom:4px;">No active number</div>
+                  <div style="font-size:13px;">Select WhatsApp or Telegram, pick any country on the left, and click <strong>Buy Number</strong>.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Quick Wallet Summary</h2>
+                <button class="btn btn-outline btn-sm" id="quickTopupBtn">+ Add Funds</button>
+              </div>
+              <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                <div>
+                  <div style="font-size:12px;color:var(--ink-muted);">Available Balance</div>
+                  <div class="mono" style="font-size:24px;font-weight:700;margin-top:2px;" id="dashWalletBalance">₹0</div>
+                </div>
+                <div style="text-align:right;font-size:12.5px;color:var(--ink-secondary);">
+                  <div>Minimum Top-Up: <strong class="mono" id="dashMinTopupHint">₹500</strong></div>
+                  <div style="color:var(--ink-muted);margin-top:2px;">Cross-device synced</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TOP-UP (UPI QR & UTR) -->
+      <section id="tabTopup" class="hidden">
+        <div class="topup-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Pay via UPI QR Code</h2>
+              <span class="status-badge status-received">Verified Merchant</span>
+            </div>
+            <div class="card-body">
+              <div class="qr-box">
+                <div class="qr-frame" id="userQrFrame">
+                  <span style="color:var(--ink-muted);font-size:12px;">Loading QR...</span>
+                </div>
+                <div style="margin-top:12px;font-weight:600;font-size:14px;" id="userPayeeName">OTPValt Telecom Services</div>
+                <div class="upi-copy-bar">
+                  <span class="mono" style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;" id="userUpiIdText">loading...</span>
+                  <button class="btn btn-outline btn-sm" id="copyUpiBtn">Copy UPI</button>
+                </div>
+                <p style="font-size:12.5px;color:var(--ink-secondary);margin:12px 0 0;" id="userPaymentNote"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Submit Top-Up Request</h2>
+              <span class="mono" style="font-size:12px;color:var(--ink-muted);" id="topupMinLabel">Min ₹500</span>
+            </div>
+            <div class="card-body">
+              <div id="topupAlert" class="alert hidden"></div>
+              <form id="topupForm">
+                <div class="form-group">
+                  <label class="label">Select or Enter Amount (INR)</label>
+                  <div class="amount-chips" id="amountChips">
+                    <button type="button" class="chip-btn active" data-amt="500">₹500</button>
+                    <button type="button" class="chip-btn" data-amt="1000">₹1,000</button>
+                    <button type="button" class="chip-btn" data-amt="2500">₹2,500</button>
+                    <button type="button" class="chip-btn" data-amt="5000">₹5,000</button>
+                  </div>
+                  <input class="input mono" id="topupAmountInput" type="number" min="500" step="1" value="500" required />
+                  <div class="hint" id="topupMinHint">Minimum deposit amount is ₹500.</div>
+                </div>
+
+                <div class="form-group">
+                  <label class="label" for="topupUtrInput">UPI UTR / Transaction Reference ID</label>
+                  <input class="input mono" id="topupUtrInput" type="text" placeholder="e.g. 432918472615" minlength="6" maxlength="32" required />
+                  <div class="hint">Enter the 12-digit UTR number from your GPay, PhonePe, Paytm or UPI app.</div>
+                </div>
+
+                <button type="submit" class="btn btn-emerald btn-lg" style="width:100%;" id="submitTopupBtn">Submit Top-Up Request</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header">
+            <h2 class="card-title">Your Top-Up Transactions</h2>
+            <button class="btn btn-outline btn-sm" id="refreshTopupsBtn">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Amount</th>
+                  <th>UTR / Ref</th>
+                  <th>UPI ID</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="topupHistoryBody">
+                <tr><td colspan="5" style="text-align:center;color:var(--ink-muted);">No top-up transactions yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ORDER HISTORY -->
+      <section id="tabHistory" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Purchased Numbers &amp; OTP Log</h2>
+            <button class="btn btn-outline btn-sm" id="refreshHistoryBtn">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Service</th>
+                  <th>Country</th>
+                  <th>Phone Number</th>
+                  <th>OTP Code</th>
+                  <th>Latency</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="orderHistoryBody">
+                <tr><td colspan="8" style="text-align:center;color:var(--ink-muted);">No numbers purchased yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>OTPValt</strong> — Virtual WhatsApp &amp; Telegram Number Infrastructure</div>
+      <div style="display:flex;align-items:center;gap:16px;">
+        <span>190+ Countries</span>
+        <span>•</span>
+        <span>Cross-device synced</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-backdrop hidden" id="authModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <div class="modal-header">
+        <strong id="authModalTitle" style="font-size:15px;">Access your OTPValt account</strong>
+        <button class="btn btn-ghost btn-sm" id="closeAuthModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="auth-switch">
+          <button type="button" id="authTabLogin" class="active">Log in</button>
+          <button type="button" id="authTabRegister">Create account</button>
+        </div>
+
+        <div id="authError" class="alert alert-error hidden"></div>
+
+        <form id="authForm">
+          <div class="form-group hidden" id="authNameGroup">
+            <label class="label" for="authNameInput">Full Name</label>
+            <input class="input" id="authNameInput" type="text" placeholder="Rahul Sharma" />
+          </div>
+          <div class="form-group">
+            <label class="label" for="authEmailInput">Email Address</label>
+            <input class="input" id="authEmailInput" type="email" placeholder="you@example.com" required />
+          </div>
+          <div class="form-group">
+            <label class="label" for="authPasswordInput">Password</label>
+            <input class="input" id="authPasswordInput" type="password" placeholder="At least 6 characters" minlength="6" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%;" id="authSubmitBtn">Log in</button>
+        </form>
+
+        <div class="hint" style="margin-top:12px;text-align:center;">
+          Log in from any phone, tablet, or desktop using the same email &amp; password.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="/qr.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>OTPValt Admin — Payment QR, UPI &amp; Approvals</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </span>
+        <span>OTPValt</span>
+        <span class="brand-tag" style="color:var(--ink);background:var(--surface-subtle);border-color:var(--border-strong);">Admin Console</span>
+      </a>
+
+      <div class="nav-actions">
+        <a class="btn btn-outline btn-sm" href="/">← Back to Site</a>
+        <button class="btn btn-outline btn-sm hidden" id="adminLogoutBtn">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ADMIN LOGIN -->
+  <main id="adminLoginView" class="container" style="padding:56px 20px;max-width:440px;">
+    <div class="card">
+      <div class="card-header">
+        <h1 class="card-title">Admin Sign In</h1>
+        <span class="mono" style="font-size:11.5px;color:var(--ink-muted);">/admin</span>
+      </div>
+      <div class="card-body">
+        <div id="adminLoginError" class="alert alert-error hidden"></div>
+        <form id="adminLoginForm">
+          <div class="form-group">
+            <label class="label" for="adminEmail">Admin Email</label>
+            <input class="input" id="adminEmail" type="email" placeholder="admin@domain.com" autocomplete="username" required />
+          </div>
+          <div class="form-group">
+            <label class="label" for="adminPassword">Password</label>
+            <input class="input" id="adminPassword" type="password" placeholder="Enter admin password" autocomplete="current-password" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%;" id="adminLoginSubmit">Sign in to Admin Console</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- ADMIN WORKSPACE -->
+  <main id="adminWorkspace" class="container dash-wrap hidden">
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Registered Users</div>
+        <div class="kpi-value" id="kpiUsers">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Pending Top-Ups</div>
+        <div class="kpi-value" id="kpiPending">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Approved Revenue</div>
+        <div class="kpi-value" id="kpiRevenue">₹0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Numbers Provisioned</div>
+        <div class="kpi-value" id="kpiOrders">0</div>
+      </div>
+    </div>
+
+    <!-- UPI & QR SETTINGS -->
+    <div class="topup-grid" style="margin-bottom:20px;">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">UPI &amp; QR Code Settings</h2>
+            <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">Changes appear immediately in every user's Top-Up dashboard</div>
+          </div>
+          <button class="btn btn-outline btn-sm" id="refreshAdminBtn">Refresh Data</button>
+        </div>
+        <div class="card-body">
+          <div id="settingsAlert" class="alert hidden"></div>
+          <form id="settingsForm">
+            <div class="form-group">
+              <label class="label" for="setUpiId">Merchant UPI ID</label>
+              <input class="input mono" id="setUpiId" type="text" placeholder="e.g. merchant@okaxis" required />
+            </div>
+
+            <div class="form-group">
+              <label class="label" for="setPayeeName">Payee / Business Name</label>
+              <input class="input" id="setPayeeName" type="text" placeholder="OTPValt Telecom Services" required />
+            </div>
+
+            <div class="form-group">
+              <label class="label" for="setMinTopup">Minimum Top-Up Amount (INR)</label>
+              <input class="input mono" id="setMinTopup" type="number" min="500" step="50" value="500" required />
+              <div class="hint">Enforced minimum is ₹500 on user top-up requests.</div>
+            </div>
+
+            <div class="form-group">
+              <label class="label" for="setQrFile">Upload Custom QR Image (Optional)</label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <input class="input" id="setQrFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="padding-top:6px;flex:1;" />
+                <button type="button" class="btn btn-outline btn-sm" id="clearQrBtn">Use Auto UPI QR</button>
+              </div>
+              <div class="hint">Upload your GPay / PhonePe / Paytm QR screenshot, or leave empty to auto-generate a scannable QR from your UPI ID.</div>
+            </div>
+
+            <div class="form-group">
+              <label class="label" for="setPaymentNote">User Instructions Note</label>
+              <textarea class="textarea" id="setPaymentNote" rows="2"></textarea>
+            </div>
+
+            <div class="switch-row">
+              <div>
+                <div style="font-weight:600;font-size:13px;">Auto-Approve Top-Ups (Demo Mode)</div>
+                <div style="font-size:12px;color:var(--ink-muted);">When ON, user top-ups credit instantly without manual approval.</div>
+              </div>
+              <input type="checkbox" id="setAutoApprove" style="width:18px;height:18px;cursor:pointer;" />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;" id="saveSettingsBtn">Save &amp; Publish to User Dashboard</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- LIVE USER PREVIEW -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Live User Dashboard Preview</h2>
+          <span class="status-badge status-received">Synced</span>
+        </div>
+        <div class="card-body">
+          <div class="qr-box">
+            <div class="qr-frame" id="adminPreviewQrFrame"></div>
+            <div style="margin-top:12px;font-weight:600;font-size:14px;" id="adminPreviewPayee">OTPValt Telecom Services</div>
+            <div class="upi-copy-bar">
+              <span class="mono" style="font-size:13px;font-weight:600;" id="adminPreviewUpi">—</span>
+              <span class="mono" style="font-size:12px;color:var(--emerald);font-weight:600;" id="adminPreviewMin">Min ₹500</span>
+            </div>
+            <p style="font-size:12.5px;color:var(--ink-secondary);margin:12px 0 0;" id="adminPreviewNote"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOPUP QUEUE -->
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-header">
+        <h2 class="card-title">Top-Up Requests Queue</h2>
+        <span style="font-size:12px;color:var(--ink-muted);">Verify UTR and credit user wallet</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>User</th>
+              <th>Amount</th>
+              <th>UTR / Ref</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminTopupsBody">
+            <tr><td colspan="6" style="text-align:center;color:var(--ink-muted);">No top-up requests yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- USERS & ORDERS -->
+    <div class="dash-grid">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Users &amp; Wallet Balances</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Balance</th>
+                <th>Quick Credit</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersBody">
+              <tr><td colspan="3" style="text-align:center;color:var(--ink-muted);">No registered users yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Recent Numbers &amp; OTPs</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Service</th>
+                <th>Country</th>
+                <th>Number</th>
+                <th>OTP</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersBody">
+              <tr><td colspan="5" style="text-align:center;color:var(--ink-muted);">No numbers generated yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="/qr.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>
